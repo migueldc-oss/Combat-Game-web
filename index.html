@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content    ="width/device-width, initial-scale=1.0">
-    <title>Combat Tanks: Pro Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combat Tanks: Infinite Scenarios</title>
     <style>
         body {
             background-color: #1a1a1a;
@@ -40,19 +40,25 @@
             margin-top: 5px;
         }
         .menu-btn {
-            background: #444;
+            background: #e67e22;
             color: white;
-            border: 2px solid #fff;
-            padding: 10px 20px;
+            border: none;
+            padding: 12px 25px;
             cursor: pointer;
             font-family: 'Courier New', Courier, monospace;
-            font-size: 16px;
-            margin-top: 10px;
-            transition: 0.3s;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: 0.2s;
+            border-bottom: 4px solid #d35400;
         }
         .menu-btn:hover {
-            background: #fff;
-            color: #000;
+            background: #f39c12;
+            transform: translateY(-2px);
+        }
+        .menu-btn:active {
+            transform: translateY(2px);
+            border-bottom: 0;
         }
     </style>
 </head>
@@ -60,49 +66,44 @@
 
     <div class="ui-container">
         <div class="scoreboard">P1: <span id="p1Score">0</span> | P2: <span id="p2Score">0</span></div>
-        <div id="levelDisplay">Level: 1 / 20</div>
+        <div id="levelDisplay">Scenario: Random</div>
         <div class="controls-hint">P1: Arrows + Space | P2: WASD + K</div>
     </div>
 
     <canvas id="gameCanvas" width="800" height="500"></canvas>
 
-    <button class="menu-btn" onclick="nextLevel()">Next Scenario / Change Level</button>
+    <button class="menu-btn" onclick="generateNewScenario()">GENERATE NEW SCENARIO</button>
 
 <script>
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const p1ScoreEl = document.getElementById('p1Score');
     const p2ScoreEl = document.getElementById('p2Score');
-    const levelEl = document.getElementById('levelDisplay');
 
     let p1Score = 0;
     let p2Score = 0;
-    let currentLevel = 1;
-    const totalLevels = 20;
 
     const keys = {};
     window.addEventListener('keydown', e => keys[e.code] = true);
     window.addEventListener('keyup', e => keys[e.code] = false);
 
-    // CONFIGURACIÓN DEL MAPA
     const TILE_SIZE = 40;
     const COLS = canvas.width / TILE_SIZE;
     const ROWS = canvas.height / TILE_SIZE;
     let map = [];
 
-    // Generador de escenarios aleatorios
+    // Generador de mapas aleatorios
     function generateMap() {
         map = [];
         for (let r = 0; r < ROWS; r++) {
             map[r] = [];
             for (let c = 0; c < COLS; c++) {
-                // 15% de probabilidad de que sea una pared
-                // Evitamos que las esquinas sean paredes para que no se traben al empezar
                 const isEdge = (r < 2 || r > ROWS - 3 || c < 2 || c > COLS - 3);
-                if (!isEdge && Math.random() < 0.15) {
-                    map[r][c] = 1; // 1 = Pared
+                // Probabilidad de bloque: 20% para que sea un poco más desafiante
+                if (!isEdge && Math.random() < 0.2) {
+                    map[r][c] = 1; 
                 } else {
-                    map[r][c] = 0; // 0 = Suelo
+                    map[r][c] = 0;
                 }
             }
         }
@@ -123,18 +124,16 @@
             let nextX = this.x + this.vx;
             let nextY = this.y + this.vy;
 
-            // Colisión con paredes (Map)
             let col = Math.floor(nextX / TILE_SIZE);
             let row = Math.floor(nextY / TILE_SIZE);
 
-            if (map[row] && map[row][col] === 1) {
+            if (row >= 0 && row < ROWS && col >= 0 && col < COLS && map[row][col] === 1) {
                 this.active = false;
             } else {
                 this.x = nextX;
                 this.y = nextY;
             }
 
-            // Límites de pantalla
             if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
                 this.active = false;
             }
@@ -152,8 +151,8 @@
         constructor(x, y, color, controls) {
             this.x = x;
             this.y = y;
-            this.w = 34;
-            this.h = 34;
+            this.w = 30;
+            this.h = 30;
             this.color = color;
             this.angle = 0;
             this.speed = 2.5;
@@ -167,25 +166,19 @@
             ctx.save();
             ctx.translate(this.x, this.y);
             ctx.rotate(this.angle);
-            
-            // Cuerpo
             ctx.fillStyle = this.color;
             ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
             ctx.strokeStyle = "white";
             ctx.strokeRect(-this.w/2, -this.h/2, this.w, this.h);
-            
-            // Cañón
             ctx.fillStyle = "white";
-            ctx.fillRect(0, -4, 25, 8);
+            ctx.fillRect(0, -3, 25, 6);
             ctx.restore();
         }
 
         update() {
-            // Rotación
             if (keys[this.controls.left]) this.angle -= this.rotSpeed;
             if (keys[this.controls.right]) this.angle += this.rotSpeed;
             
-            // Movimiento con detección de colisión básica con paredes
             let nextX = this.x;
             let nextY = this.y;
 
@@ -198,17 +191,14 @@
                 nextY -= Math.sin(this.angle) * this.speed;
             }
 
-            // Verificar si el siguiente paso es una pared
-            if (!this.isCollidingWithWall(nextX, nextY)) {
+            if (!this.isColliding(nextX, nextY)) {
                 this.x = nextX;
                 this.y = nextY;
             }
 
-            // Límites
             this.x = Math.max(this.w/2, Math.min(canvas.width - this.w/2, this.x));
             this.y = Math.max(this.h/2, Math.min(canvas.height - this.h/2, this.y));
 
-            // Disparo
             if (keys[this.controls.shoot]) {
                 const now = Date.now();
                 if (now - this.lastShot > 500) {
@@ -223,16 +213,21 @@
             });
         }
 
-        isCollidingWithWall(nx, ny) {
-            // Chequea los 4 puntos de las esquinas del tanque
-            const checkPoints = [
-                {x: nx + (this.w/2) * Math.cos(this.angle), y: ny + (this.h/2) * Math.sin(this.angle)}, // simplificado
-                {x: nx, y: ny}
+        isColliding(nx, ny) {
+            const margin = 10;
+            const points = [
+                {x: nx + (this.w/2 - margin), y: ny + (this.h/2 - margin)},
+                {x: nx - (this.w/2 + margin), y: ny - (this.h/2 - margin)},
+                {x: nx + (this.w/2 + margin), y: ny + (this.h/2 - margin)},
+                {x: nx + (this.w/2 - margin), y: ny - (this.h/2 + margin)}
             ];
-            // Para simplicidad, checamos solo el centro y un margen
-            let col = Math.floor(nx / TILE_SIZE);
-            let row = Math.floor(ny / TILE_SIZE);
-            return (map[row] && map[row][col] === 1);
+
+            for (let p of points) {
+                let col = Math.floor(p.x / TILE_SIZE);
+                let row = Math.floor(p.y / TILE_SIZE);
+                if (map[row] && map[row][col] === 1) return true;
+            }
+            return false;
         }
     }
 
@@ -246,20 +241,13 @@
         p2 = new Tank(canvas.width - 60, canvas.height - 60, '#f00', {
             up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', shoot: 'KeyK'
         });
-        levelEl.innerText = `Level: ${currentLevel} / ${totalLevels}`;
     }
 
-    function nextLevel() {
-        currentLevel++;
-        if (currentLevel > totalLevels) {
-            alert("Game Over! You reached the end.");
-            currentLevel = 1;
-            p1Score = 0;
-            p2Score = 0;
-            p1ScoreEl.innerText = "0";
-            p2ScoreEl.innerText = "0";
-        }
+    function generateNewScenario() {
         initGame();
+        // Pequeño efecto visual al cambiar
+        ctx.fillStyle = "white";
+        ctx.fillRect(0,0,canvas.width, canvas.height);
     }
 
     function checkHit(bullet, target) {
@@ -268,7 +256,6 @@
     }
 
     function gameLoop() {
-        // Limpiar
         ctx.fillStyle = "black";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -278,7 +265,6 @@
             for (let c = 0; c < COLS; c++) {
                 if (map[r][c] === 1) {
                     ctx.fillRect(c * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, TILE_SIZE);
-                    // Detalle de la pared
                     ctx.strokeStyle = "#666";
                     ctx.strokeRect(c * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, TILE_SIZE);
                 }
@@ -295,7 +281,7 @@
                 p1Score++;
                 p1ScoreEl.innerText = p1Score;
                 p1.bullets = [];
-                initGame(); // Reinicia posición
+                initGame();
             }
         });
 
@@ -305,7 +291,7 @@
                 p2Score++;
                 p2ScoreEl.innerText = p2Score;
                 p2.bullets = [];
-                initGame(); // Reinicia posición
+                initGame();
             }
         });
 
