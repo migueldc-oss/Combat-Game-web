@@ -28,3 +28,5 @@ Este es un juego de combate de tanques diseñado para dos jugadores en el mismo 
 * Solo requiere un navegador web moderno (Chrome, Firefox, Edge o Safari).
 * Se ejecuta íntegramente en el cliente (HTML5 Canvas + JavaScript).
 
+## Web Access
+https://migueldc-oss.github.io/Combat-Game-web/
