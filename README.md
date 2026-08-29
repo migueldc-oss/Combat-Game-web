@@ -1,32 +1,32 @@
 # Combat-Game-web
 Combat game web
 
-# 🎮 Instrucciones de Combat Atari Clone
+# 🎮 Combat Atari Clone Instructions
 
-Este es un juego de combate de tanques diseñado para dos jugadores en el mismo teclado. El objetivo es disparar al tanque enemigo antes de que él te dé a ti.
+This is a tank combat game designed for two players on the same keyboard. The goal is to shoot the enemy tank before they hit you.
 
-## 🕹️ Controles
+## 🕹️ Controls
 
-| Acción | Jugador 1 (Verde) | Jugador 2 (Rojo) |
+| Action | Player 1 (Green) | Player 2 (Red) |
 | :--- | :--- | :--- |
-| **Mover hacia adelante** | `↑` (Flecha Arriba) | `W` |
-| **Mover hacia atrás** | `↓` (Flecha Abajo) | `S` |
-| **Girar a la izquierda** | `←` (Flecha Izquierda) | `A` |
-| **Girar a la derecha** | `→` (Flecha Derecha) | `D` |
-| **Disparar** | `Espacio` | `K` |
+| **Move Forward** | `↑` (Up Arrow) | `W` |
+| **Move Backward** | `↓` (Down Arrow) | `S` |
+| **Turn Left** | `←` (Left Arrow) | `A` |
+| **Turn Right** | `→` (Right Arrow) | `D` |
+| **Shoot** | `Spacebar` | `K` |
 
 ---
 
-## 📋 Reglas del Juego
+## 📋 Game Rules
 
-1. **Objetivo:** Acertar con tus proyectiles al cuerpo del tanque enemigo.
-2. **Puntuación:** Cada impacto sumará un punto en la tabla de puntuación superior.
-3. **Reinicio:** Al recibir un impacto, ambos tanques volverán a sus posiciones iniciales de partida.
-4. **Movimiento:** Recuerda que el tanque se mueve en la dirección hacia la que apunta su cañón. ¡Ajusta tu ángulo antes de disparar!
+1. **Objective:** Hit the enemy tank with your projectiles.
+2. **Scoring:** Each hit will add one point to the scoreboard at the top.
+3. **Reset:** Once a tank is hit, both players will be reset to their starting positions.
+4. **Movement:** Remember that the tank moves in the direction its barrel is pointing. Adjust your angle before firing!
 
-## 🛠️ Requisitos técnicos
-* Solo requiere un navegador web moderno (Chrome, Firefox, Edge o Safari).
-* Se ejecuta íntegramente en el cliente (HTML5 Canvas + JavaScript).
+## 🛠️ Technical Requirements
+* Requires any modern web browser (Chrome, Firefox, Edge, or Safari).
+* Runs entirely client-side (HTML5 Canvas + JavaScript).
 
 ## Web Access
 https://migueldc-oss.github.io/Combat-Game-web/
