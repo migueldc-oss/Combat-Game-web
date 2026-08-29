@@ -27,3 +27,4 @@ Este es un juego de combate de tanques diseñado para dos jugadores en el mismo 
 ## 🛠️ Requisitos técnicos
 * Solo requiere un navegador web moderno (Chrome, Firefox, Edge o Safari).
 * Se ejecuta íntegramente en el cliente (HTML5 Canvas + JavaScript).
+
